@@ -1,0 +1,24 @@
+# SmallUNet regional (scripts/regional_dl.py --modelos unet).
+# Se elige el bloque segun haya GPU o no. La GPU de esta maquina es una
+# RTX 3050 Laptop de 4 GB: si el lote de 64 no cabe se baja y se anota en la
+# bitacora.
+gpu:
+  lr: 0.001
+  epocas: 40
+  paciencia: 6
+  lote: 64
+  niveles: 4
+  base: 16
+  parche: 128
+  parches_por_epoca: 2048
+  minutos_por_fold: 18
+cpu:
+  lr: 0.001
+  epocas: 40
+  paciencia: 6
+  lote: 16
+  niveles: 3
+  base: 16
+  parche: 128
+  parches_por_epoca: 1024
+  minutos_por_fold: 18
