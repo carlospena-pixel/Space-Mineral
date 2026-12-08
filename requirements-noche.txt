@@ -1,11 +1,17 @@
 # Dependencias extra de los modelos de la noche (scripts/regional_prithvi.py,
 # scripts/regional_autoencoder.py y la descarga EMIT de regional_emit.py).
-# Se instalan sobre el entorno mineralmap (Python 3.10) sin tocar su torch:
-#   pip install -r requirements-noche.txt "torch==<version instalada>"
+# Se instalan sobre el entorno mineralmap (Python 3.10):
+#   pip install "torch==2.10.0" -r requirements-noche.txt
 # terratorch 1.0 es la ultima que funciona con Python 3.10: las 1.0.2 en
 # adelante piden torchgeo 0.7, que exige Python 3.11. Trae Prithvi-EO-2.0.
+# terratorch 1.0 pide jsonargparse <= 4.35 y torchgeo 0.6.2 trae
+# lightning[pytorch-extra]: solo lightning 2.5.1 acepta ese jsonargparse, y
+# pide packaging < 25; virtualenv 21.10 (de pre-commit) es el ultimo que no
+# exige packaging >= 26.
 terratorch==1.0
 torchgeo==0.6.2
-lightning==2.6.6
-packaging>=26.3
+lightning==2.5.1.post0
+jsonargparse==4.35.0
+packaging<25
+virtualenv==21.10.0
 earthaccess
