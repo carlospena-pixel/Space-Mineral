@@ -16,10 +16,14 @@
 #   dos `sbatch --gres=gpu:1 --nice=10`; Slurm elige la GPU de cada uno y los
 #   trabajos siguen aunque se cierre la sesion SSH. Revisar con `squeue -u $USER`.
 # Sin Slurm: dos sesiones tmux con CUDA_VISIBLE_DEVICES=1 (Prithvi) y 0 (AE).
+# Sin GPU (nodo Slurm caido): `MODO=cpu bash scripts/noche_modelos.sh` lanza
+#   solo el autoencoder en CPU, en la sesion tmux noche_ae, con HILOS_CPU hilos.
+#   Prithvi necesita GPU y queda para cuando Slurm vuelva.
 #
 # La cuenta Earthdata se lee de ~/.netrc (permisos 600); nunca va en el codigo.
-# Variables opcionales: MODO (auto|slurm|tmux), PY (python del entorno),
-#   TIEMPO (tope por trabajo en Slurm, 20:00:00), GPU_PRITHVI (1), GPU_AE (0).
+# Variables opcionales: MODO (auto|slurm|tmux|cpu), PY (python del entorno),
+#   TIEMPO (tope por trabajo en Slurm, 20:00:00), GPU_PRITHVI (1), GPU_AE (0),
+#   DEVICE_AE (cuda), HILOS_CPU (16, solo en MODO=cpu).
 
 set -u
 RAIZ="$(cd "$(dirname "$0")/.." && pwd)"
@@ -30,6 +34,8 @@ MODO="${MODO:-auto}"
 TIEMPO="${TIEMPO:-20:00:00}"
 GPU_PRITHVI="${GPU_PRITHVI:-1}"
 GPU_AE="${GPU_AE:-0}"
+DEVICE_AE="${DEVICE_AE:-cuda}"
+HILOS_CPU="${HILOS_CPU:-16}"
 export PYTHONUNBUFFERED=1
 
 marca() { echo "$(date '+%F %T') $*"; }
@@ -71,14 +77,18 @@ paso_descarga_emit() {
 
 # -------------------------------------------------------------- autoencoder
 paso_autoencoder() {
-    mostrar_gpu "Autoencoder"
+    if [ "$DEVICE_AE" = "cpu" ]; then
+        marca "Autoencoder en CPU (OMP_NUM_THREADS=${OMP_NUM_THREADS:-sin definir})"
+    else
+        mostrar_gpu "Autoencoder"
+    fi
     paso_descarga_emit 2>&1 | tee -a "$LOGS/noche_emit_descarga.log"
     marca "Autoencoder EMIT"
-    nice -n 10 "$PY" scripts/regional_autoencoder.py --fuente emit --device cuda
+    nice -n 10 "$PY" scripts/regional_autoencoder.py --fuente emit --device "$DEVICE_AE"
     local rc=$?
     if [ $rc -ne 0 ]; then
         marca "Autoencoder EMIT fallo (codigo $rc): respaldo con Sentinel-2 + DEM"
-        nice -n 10 "$PY" scripts/regional_autoencoder.py --fuente s2 --device cuda
+        nice -n 10 "$PY" scripts/regional_autoencoder.py --fuente s2 --device "$DEVICE_AE"
         rc=$?
     fi
     marca "Autoencoder: fin con codigo $rc"
@@ -141,9 +151,26 @@ lanzar_tmux() {
     echo "Ver en vivo: tmux attach -t noche_prithvi   (salir sin cortar: Ctrl+b y luego d)"
 }
 
+lanzar_cpu() {
+    command -v tmux >/dev/null || { echo "falta tmux"; exit 1; }
+    if tmux has-session -t noche_ae 2>/dev/null; then
+        echo "la sesion noche_ae ya existe: revisala con 'tmux attach -t noche_ae' o cierrala antes"
+        exit 1
+    fi
+    local yo="$RAIZ/scripts/noche_modelos.sh" h="$HILOS_CPU"
+    tmux new-session -d -s noche_ae -c "$RAIZ" \
+        "DEVICE_AE=cpu OMP_NUM_THREADS=$h MKL_NUM_THREADS=$h OPENBLAS_NUM_THREADS=$h PY='$PY' bash '$yo' autoencoder 2>&1 | tee -a '$LOGS/noche_autoencoder.log'; echo; echo 'Autoencoder termino. Log: $LOGS/noche_autoencoder.log'; exec bash"
+    sleep 2
+    tmux ls
+    echo "Listo: autoencoder en CPU con $h hilos (sesion noche_ae). Prithvi no se lanzo: necesita GPU."
+    echo "Ver en vivo: tmux attach -t noche_ae   (salir sin cortar: Ctrl+b y luego d)"
+}
+
 lanzar() {
     revisar_entorno
-    if [ "$MODO" = "slurm" ] || { [ "$MODO" = "auto" ] && command -v sbatch >/dev/null; }; then
+    if [ "$MODO" = "cpu" ]; then
+        lanzar_cpu
+    elif [ "$MODO" = "slurm" ] || { [ "$MODO" = "auto" ] && command -v sbatch >/dev/null; }; then
         lanzar_slurm
     else
         lanzar_tmux
