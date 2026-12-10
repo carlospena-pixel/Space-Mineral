@@ -1,0 +1,7 @@
+parte,modelo,n_capturados,n_evaluados,captura,lift,auc_medio,n_grupos,fuente_cifras
+validacion,ae_emit,4,19,0.21052631578947367,2.105262651571809,0.4986024296083156,23,folds_ae_emit.csv
+validacion,logistica_s2,1,19,0.05263157894736842,0.5263146407755587,0.4965315041008762,23,emit_comparacion_por_ventana.csv
+validacion,xgboost_s2,6,19,0.3157894736842105,3.1578878446533523,0.6156007806653083,23,emit_comparacion_por_ventana.csv
+validacion,logistica_s2+emit,2,19,0.10526315789473684,1.0526292815511173,0.5224874946235426,23,emit_comparacion_por_ventana.csv
+validacion,xgboost_s2+emit,4,19,0.21052631578947367,2.1052585631022347,0.6023051594183333,23,emit_comparacion_por_ventana.csv
+validacion,azar,2,19,0.10526315789473684,1.0526292815511173,0.5024499374991832,23,emit_comparacion_por_ventana.csv
