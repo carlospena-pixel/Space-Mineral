@@ -51,6 +51,13 @@ python scripts/validar_familias.py
 - El 93 % de los positivos de esa validación cruzada es del Complejo Yabricoya.
 - Dejando una familia de roca fuera, el mejor AUC macro es 0.71 (logística con
   Sentinel-2). Ningún modelo llega a 0.65 en las tres familias evaluables.
+- Escalera regional (5 pliegues de `outputs/regional/folds.json`, captura en
+  el 10 % superior, 19 grupos evaluados): XGBoost con Sentinel-2 captura 4/19
+  (AUC medio 0.63). Prithvi-EO-2.0 300M ajustado captura 2/19 (AUC 0.56) y se
+  sobreajusta desde la primera época (`prithvi_resumen.csv`).
+- En las 73 ventanas con EMIT, el autoencoder sobre el espectro EMIT captura
+  4/19 con AUC 0.50 (azar); XGBoost con Sentinel-2 captura 6/19 (AUC 0.62)
+  (`ae_emit_resumen.csv`). Ninguno de los dos supera a XGBoost.
 
 ## Cuidado con
 
