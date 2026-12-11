@@ -1,0 +1,51 @@
+descripcion: Grupos de PRUEBA FINAL. No se usan para entrenar ni para elegir modelos.
+  Se evaluan una sola vez al final (Fase 5).
+semilla: 42
+dist_agrupacion_km: 15.0
+prueba_final:
+- 3
+- 11
+- 16
+- 20
+- 22
+sitios_prueba_final:
+  3:
+  - Betito
+  11:
+  - Polo Sur
+  16:
+  - Maní
+  20:
+  - Puntillas-Galenosa
+  22:
+  - La Planada
+todos_los_grupos:
+- 0
+- 1
+- 2
+- 3
+- 4
+- 5
+- 6
+- 7
+- 8
+- 9
+- 10
+- 11
+- 12
+- 13
+- 14
+- 15
+- 16
+- 17
+- 18
+- 19
+- 20
+- 21
+- 22
+- 23
+- 24
+- 25
+- 26
+- 27
+fuente: USGS SIR 2010-5090-Z, capa pCu_deps_pros (respaldo de Hammarstrom 2022)

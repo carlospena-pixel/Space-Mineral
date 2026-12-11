@@ -16,6 +16,15 @@ data/external/geologia/*
 !data/external/geologia/*.geojson
 !data/external/geologia/*.md
 
+# data/external/splib07b/ son las firmas USGS splib07b de muestreo fino (y sus
+# longitudes de onda Beckman) que se remuestrean a las bandas de EMIT. Van en
+# su propia carpeta y no sueltas en data/external/: tests/test_endmembers.py
+# busca ahi cualquier .txt con "wavelength" en el nombre y espera el archivo
+# de 13 bandas de rsSentinel2, no el de 3961 canales del Beckman.
+!data/external/splib07b/
+data/external/splib07b/*
+!data/external/splib07b/*.txt
+
 # Python
 __pycache__/
 *.py[cod]
@@ -89,3 +98,18 @@ Thumbs.db
 # la regla `*.png`) queda muerta. Por eso se elimino en vez de dejarla.
 # Si algun dia el recorrido se publica, hay que quitar esta regla entera.
 docs/recorrido/
+
+# Escala regional (sesion 2026-11-27). data/regional/ trae las ventanas .npz
+# (decenas de MB cada una) y se regenera con scripts/regional_construir.py.
+# Los pesos de las redes tampoco se versionan. Si van al repo los CSV de
+# resultados de outputs/regional/ y las figuras de la presentacion.
+data/regional/
+*.pt
+*.pth
+*.ckpt
+!outputs/regional/
+outputs/regional/*
+!outputs/regional/*.csv
+!outputs/figures/presentacion/
+outputs/figures/presentacion/*
+!outputs/figures/presentacion/*.png
